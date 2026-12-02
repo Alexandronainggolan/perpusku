@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('content')
-<div class="card mx-auto" style="max-width:600px">
+<div class="card mx-auto border-0 shadow-sm" style="max-width:600px">
     <div class="card-body">
         <h4 class="mb-3">{{ $book->exists ? 'Edit Buku' : 'Tambah Buku' }}</h4>
         <form method="POST" action="{{ $book->exists ? route('admin.books.update', $book) : route('admin.books.store') }}">
