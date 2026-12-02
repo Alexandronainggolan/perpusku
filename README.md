@@ -1,58 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Perpustakaan Digital
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web sistem peminjaman perpustakaan berbasis **Laravel 13**. Terdapat dua peran: **admin** yang mengelola buku dan peminjaman, dan **peminjam** yang mencari serta meminjam buku.
 
-## About Laravel
+## Deskripsi
+Aplikasi ini menggantikan pencatatan peminjaman manual. Peminjam dapat melihat katalog, meminjam buku secara mandiri, dan memantau jatuh tempo. Admin mengelola data buku dan menandai buku yang dikembalikan, dengan stok yang diperbarui otomatis.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Umum**
+- Registrasi, login, dan logout
+- Pengalihan halaman otomatis sesuai peran
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Admin**
+- CRUD data buku (judul, penulis, kategori, tahun, stok, deskripsi)
+- Pencarian buku dan pagination
+- Daftar seluruh peminjaman, termasuk penanda "Terlambat"
+- Menandai buku dikembalikan (stok bertambah otomatis)
+- Buku yang sedang dipinjam tidak dapat dihapus
 
-## Learning Laravel
+**Peminjam**
+- Katalog buku dengan pencarian dan filter kategori
+- Pinjam buku satu klik (masa pinjam 7 hari, maksimal 3 pinjaman aktif)
+- Halaman "Pinjaman Saya" berisi riwayat dan status
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Teknologi
+Laravel 13, PHP 8.3+, SQLite, Blade, Bootstrap 5, Eloquent ORM
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Konsep Laravel yang Diterapkan
+- Routing (grup, prefix, named route, route resource)
+- Controller (resource controller dan controller biasa)
+- Model, relasi Eloquent (`hasMany`, `belongsTo`), dan casts
+- Migration, Factory, dan Seeder
+- Blade (layout, `@extends`, `@yield`, `@forelse`, `@error`)
+- Validasi form
+- Autentikasi (session) dengan middleware `auth` dan `guest`
+- Middleware kustom `EnsureUserIsAdmin` (otorisasi berbasis peran)
+- Mass assignment protection (`#[Fillable]`)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Teknologi / Konsep Tambahan
+- Role admin dan peminjam
+- `DB::transaction` dan `lockForUpdate` untuk menjaga konsistensi stok
+- Eager loading (`with`) untuk menghindari N+1 query
+- Pencarian, filter, dan pagination
+- Aturan bisnis di sisi server (batas pinjaman, tidak boleh pinjam ganda)
 
-## Agentic Development
+## Instalasi
+1. `git clone https://github.com/Alexandronainggolan/perpusku.git`
+2. `cd perpusku`
+3. `composer install`
+4. `cp .env.example .env` (Windows PowerShell: `copy .env.example .env`)
+5. `php artisan key:generate`
+6. Pastikan ekstensi PHP `pdo_sqlite` dan `sqlite3` aktif
+7. `php artisan migrate --seed`
+8. `php artisan serve`
+9. Buka `http://127.0.0.1:8000`
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Akun Demo
+Password semua akun: `password`
 
-```bash
-composer require laravel/boost --dev
+| Peran | Email |
+|---|---|
+| Admin | admin@perpus.test |
+| Peminjam | budi@perpus.test |
+| Peminjam | siti@perpus.test |
 
-php artisan boost:install
-```
+## Struktur Database
+- `users`: data pengguna, kolom `role` (`admin` atau `member`)
+- `books`: data buku dan stok
+- `loans`: transaksi peminjaman (`user_id`, `book_id`, `borrowed_at`, `due_at`, `returned_at`)
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Referensi
+Dokumentasi resmi Laravel (laravel.com/docs) dan Bootstrap 5.
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
