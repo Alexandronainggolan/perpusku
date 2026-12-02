@@ -18,11 +18,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -31,8 +26,13 @@ class User extends Authenticatable
         ];
     }
 
-    public function books(): HasMany
+    public function isAdmin(): bool
     {
-        return $this->hasMany(Book::class);
+        return $this->role === 'admin';
+    }
+
+    public function loans(): HasMany
+    {
+        return $this->hasMany(Loan::class);
     }
 }

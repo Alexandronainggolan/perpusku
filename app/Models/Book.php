@@ -2,17 +2,18 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[Fillable(['title', 'author', 'category', 'year', 'stock', 'description'])]
 class Book extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'title', 'author', 'year', 'status', 'notes'];
-
-    public function user()
+    public function loans(): HasMany
     {
-        return $this->belongsTo(User::class);
+        return $this->hasMany(Loan::class);
     }
 }
