@@ -44,12 +44,14 @@
     @forelse ($books as $book)
         <div class="col-md-6 col-lg-4">
             <div class="card book-card h-100">
-                <div class="book-cover" style="background:{{ $covers[$book->id % count($covers)] }}">
-                    {{ mb_strtoupper(mb_substr($book->title, 0, 1)) }}
-                </div>
+                                <a href="{{ route('catalog.show', $book) }}">
+                    @include('partials.book-cover', ['book' => $book, 'height' => 220])
+                </a>
                 <div class="card-body d-flex flex-column">
                     <span class="badge text-bg-light border align-self-start mb-2">{{ $book->category }}</span>
-                    <h6 class="fw-bold mb-1">{{ $book->title }}</h6>
+                    <h6 class="fw-bold mb-1">
+    <a href="{{ route('catalog.show', $book) }}" class="text-decoration-none text-dark">{{ $book->title }}</a>
+</h6>
                     <p class="text-muted small mb-2">{{ $book->author }} @if ($book->year) &middot; {{ $book->year }} @endif</p>
                     <p class="small text-muted flex-grow-1">{{ \Illuminate\Support\Str::limit($book->description, 80) }}</p>
 

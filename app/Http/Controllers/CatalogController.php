@@ -19,7 +19,6 @@ class CatalogController extends Controller
 
         $categories = Book::distinct()->orderBy('category')->pluck('category');
 
-        // id buku yang sedang dipinjam user ini (untuk menonaktifkan tombol)
         $activeBookIds = auth()->user()->loans()
             ->whereNull('returned_at')
             ->pluck('book_id')
@@ -30,6 +29,26 @@ class CatalogController extends Controller
             'categories' => $categories,
             'activeBookIds' => $activeBookIds,
             'maxActive' => MemberLoanController::MAX_ACTIVE,
+        ]);
+    }
+
+    public function show(Book $book)
+    {
+        $active = auth()->user()->loans()->whereNull('returned_at');
+
+        $related = Book::where('category', $book->category)
+            ->whereKeyNot($book->id)
+            ->inRandomOrder()
+            ->limit(3)
+            ->get();
+
+        return view('catalog.show', [
+            'book' => $book,
+            'isBorrowed' => (clone $active)->where('book_id', $book->id)->exists(),
+            'activeCount' => (clone $active)->count(),
+            'maxActive' => MemberLoanController::MAX_ACTIVE,
+            'loanDays' => MemberLoanController::LOAN_DAYS,
+            'related' => $related,
         ]);
     }
 }

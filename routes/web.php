@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
     Route::post('/katalog/{book}/pinjam', [MemberLoanController::class, 'store'])->name('member.loans.store');
     Route::get('/pinjaman-saya', [MemberLoanController::class, 'index'])->name('member.loans.index');
+    Route::get('/katalog/{book}', [CatalogController::class, 'show'])->name('catalog.show');
 
     // Khusus admin
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
