@@ -3,63 +3,67 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Book;
 use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    private function rules(): array
     {
-        //
+        return [
+            'title' => 'required|string|max:150',
+            'author' => 'required|string|max:100',
+            'category' => 'required|string|max:50',
+            'year' => 'nullable|integer|min:1000|max:' . date('Y'),
+            'stock' => 'required|integer|min:0|max:999',
+            'description' => 'nullable|string|max:2000',
+        ];
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    public function index(Request $request)
+    {
+        $books = Book::query()
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) =>
+                $w->where('title', 'like', "%$s%")->orWhere('author', 'like', "%$s%")))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.books.index', compact('books'));
+    }
+
     public function create()
     {
-        //
+        return view('admin.books.form', ['book' => new Book(['stock' => 1, 'category' => 'Umum'])]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        Book::create($request->validate($this->rules()));
+
+        return redirect()->route('admin.books.index')->with('success', 'Buku berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function edit(Book $book)
     {
-        //
+        return view('admin.books.form', compact('book'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function update(Request $request, Book $book)
     {
-        //
+        $book->update($request->validate($this->rules()));
+
+        return redirect()->route('admin.books.index')->with('success', 'Buku berhasil diperbarui.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Book $book)
     {
-        //
-    }
+        if ($book->loans()->whereNull('returned_at')->exists()) {
+            return back()->with('error', 'Buku masih dipinjam, tidak bisa dihapus.');
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $book->delete();
+
+        return redirect()->route('admin.books.index')->with('success', 'Buku berhasil dihapus.');
     }
 }
