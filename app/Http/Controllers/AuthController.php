@@ -8,6 +8,13 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    private function home(): string
+    {
+        return Auth::user()->isAdmin()
+            ? route('admin.books.index')
+            : route('catalog.index');
+    }
+
     public function showLogin()
     {
         return view('auth.login');
@@ -26,10 +33,11 @@ class AuthController extends Controller
             'password' => 'required|min:6|confirmed',
         ]);
 
-        $user = User::create($data); // password otomatis di-hash (cast 'hashed')
+        // role tidak ikut diisi, jadi otomatis 'member'
+        $user = User::create($data);
         Auth::login($user);
 
-        return redirect()->route('books.index');
+        return redirect($this->home());
     }
 
     public function login(Request $request)
@@ -41,7 +49,8 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended('/books');
+
+            return redirect()->intended($this->home());
         }
 
         return back()
